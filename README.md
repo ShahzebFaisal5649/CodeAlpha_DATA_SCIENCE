@@ -59,38 +59,33 @@ In this project, we explore several machine learning tasks using Python and rele
 ## Project Structure
 
 ```
-project/
-│
-├── data/
-│   ├── titanic.csv
-│   ├── stock_prices.csv
-│   └── insurance.csv
-│
-├── notebooks/
-│   ├── CODEALPHA TASK 1.ipynb
-│   ├── CODEALPHA TASK 2.ipynb
-│   └── CODEALPHA TASK 3.ipynb
-│
-├── README.md
-└── requirements.txt
+CODEALPHA_TASK_1.ipynb   Titanic survival (random forest)
+CODEALPHA_TASK_2.ipynb   AAPL next-day forecast (LSTM)
+CODEALPHA_TASK_3.ipynb   Insurance charges (linear regression)
+data/                    titanic.csv and insurance.csv (public datasets)
+web/                     static results page
+requirements.txt
 ```
 
-## Setup and Dependencies
-
-- Python 3.7+
-- Install dependencies using:
-  ```
-  pip install -r requirements.txt
-  ```
+`data/stock_prices.csv` (daily closes, one column per ticker) is not included; add it to run Task 2.
 
 ## Usage
 
-Each notebook (`*.ipynb`) in the `notebooks/` directory corresponds to one of the tasks mentioned above. They can be run sequentially to replicate the analysis and results.
+```
+pip install -r requirements.txt
+jupyter notebook
+python -m http.server -d web 8000
+```
 
-## Results and Visualizations
+## Results
 
-- Detailed visualizations and results are available within each notebook (`notebooks/`).
-- The `README.md` summarizes key findings and methodologies.
+| Task | Model | Baseline |
+|---|---|---|
+| Titanic, held-out accuracy | 81.6% | 61.5% (predict that everyone died) |
+| Insurance, held-out R2 | 0.872 | 0.124 (age only) |
+| AAPL, RMSE on 15 test days (original run) | 5.19 | 1.57 (yesterday's price) |
+
+The LSTM does not beat the naive forecast.
 
 ## Conclusion
 
