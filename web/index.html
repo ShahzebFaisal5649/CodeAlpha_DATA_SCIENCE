@@ -3,121 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Three data science tasks, with their baselines</title>
-<meta name="description" content="Titanic survival, insurance charge regression and an LSTM price forecast, each shown against a baseline.">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23105c47'/%3E%3Cpath d='M6 25h20M9 21l5-6 4 3 6-9' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<title>Baseline · predictions you can inspect</title>
+<meta name="description" content="Insurance charge estimates, Titanic survival and a price forecast, each measured against a simple baseline.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="theme.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f5c46'/%3E%3Cpath d='M6 23h20M8 19l6-6 4 3 6-8' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style>.hero{background:var(--stage);color:var(--stage-ink)}.hero-copy p{color:#a9c0b5}.hero .btn{background:transparent;color:var(--stage-ink);border-color:#4f6b5f}.hero .btn.primary{background:#4cc39a;border-color:#4cc39a;color:#06140e}
+.land-nav:not(.solid) a:not(.btn),.land-nav:not(.solid) .brand{color:var(--stage-ink)}</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="site"><div class="wrap">
-  <a class="brand" href="#main">CodeAlpha data science</a>
-  <nav aria-label="Tasks"><a href="#insurance">Insurance</a><a href="#titanic">Titanic</a><a href="#stock">Price forecast</a><a href="#notes">Fixes</a></nav>
-</div></header>
-<main id="main" class="wrap">
-<section>
-  <h1>Three models, each measured against something simpler.</h1>
-  <p class="lede">Internship tasks in regression, classification and time-series forecasting. A score only means something next to a baseline, so every result here carries one.</p>
-  <div class="scroll"><table id="summary" aria-live="polite"><tbody><tr><td>Loading results&hellip;</td></tr></tbody></table></div>
-</section>
-
-<section id="insurance">
-  <h2>Insurance charges</h2>
-  <p>Each point is one of 1,338 policyholders, placed by age and BMI, with height showing the yearly charge. The sheet is what the chosen model predicts.</p>
-  <div class="controls" role="group" aria-label="Model surface">
-    <button data-surface="age" aria-pressed="false">Age only model</button>
-    <button data-surface="full" aria-pressed="true">Full model</button>
-    <button data-surface="none" aria-pressed="false">Points only</button>
-  </div>
-  <div class="stage" id="stage">
-    <p class="stage-loading">Loading 3D view</p>
-    <div class="stage-fallback" hidden><p>3D view unavailable. Model scores and the estimator below still work.</p></div>
-    <div class="stage-tip" hidden></div>
-    <div class="stage-ctl"><button data-zoom="0.85" aria-label="Zoom in">+</button><button data-zoom="1.18" aria-label="Zoom out">&minus;</button></div>
-  </div>
-  <p class="small"><span class="sw smoker"></span>Smoker <span class="sw non"></span>Non-smoker. Axes: age runs left to right, BMI front to back, charge upwards.</p>
-  <div class="grid2" style="margin-top:28px">
-    <div>
-      <h3>Held-out scores</h3>
-      <div class="scroll"><table id="regTable"></table></div>
-      <p class="small muted">The original notebook used age alone and scored the training rows. Smoking status is what explains most of the spread.</p>
-    </div>
-    <form class="panel" id="estimator">
-      <h3>Estimate a charge</h3>
-      <div class="fields">
-        <div><label for="age">Age</label><input id="age" type="number" min="18" max="64" value="35"></div>
-        <div><label for="bmi">BMI</label><input id="bmi" type="number" min="15" max="54" step="0.1" value="27.5"></div>
-        <div><label for="children">Children</label><input id="children" type="number" min="0" max="5" value="1"></div>
-        <div><label for="sex">Sex</label><select id="sex"><option value="female">Female</option><option value="male">Male</option></select></div>
-        <div><label for="smoker">Smoker</label><select id="smoker"><option value="no">No</option><option value="yes">Yes</option></select></div>
-        <div><label for="region">Region</label><select id="region"><option>northeast</option><option>northwest</option><option>southeast</option><option>southwest</option></select></div>
-      </div>
-      <p class="big" id="charge" aria-live="polite">&ndash;</p>
-      <p class="small muted" id="chargeNote"></p>
-    </form>
+<header class="land-nav">
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0f5c46"/><path d="M6 23h20M8 19l6-6 4 3 6-8" stroke="#fff" stroke-width="3" fill="none"/></svg>Baseline</a>
+  <div class="links"><a href="#story">Why baselines</a><a href="#tools">Tools</a><a class="btn primary" href="app.html">Open the workspace</a></div>
+</header>
+<main>
+<section class="hero">
+  <div class="stage" id="hero"></div>
+  <div class="hero-copy">
+    <h1><span><i style="--i:0">Predictions,</i></span><span><i style="--i:1">held to account.</i></span></h1>
+    <p>Three models you can poke at: what insurance costs, who survived the Titanic, and why a neural network lost to yesterday's price.</p>
+    <div class="row"><a class="btn primary" href="app.html#/insurance">Estimate a premium</a><a class="btn" href="app.html#/passengers">Meet the passengers</a></div>
   </div>
 </section>
-
-<section id="titanic">
-  <h2>Titanic survival</h2>
-  <div class="grid2">
-    <div>
-      <p>A random forest of 100 trees, exported from scikit-learn and evaluated here in your browser. Change a passenger and the vote updates.</p>
-      <form class="panel" id="passenger">
-        <div class="fields">
-          <div><label for="Pclass">Ticket class</label><select id="Pclass"><option value="1">First</option><option value="2">Second</option><option value="3" selected>Third</option></select></div>
-          <div><label for="Sex">Sex</label><select id="Sex"><option value="0">Male</option><option value="1">Female</option></select></div>
-          <div><label for="Age">Age (blank if unknown)</label><input id="Age" type="number" min="0" max="80" value="22"></div>
-          <div><label for="SibSp">Siblings or spouse</label><input id="SibSp" type="number" min="0" max="8" value="1"></div>
-          <div><label for="Parch">Parents or children</label><input id="Parch" type="number" min="0" max="6" value="0"></div>
-          <div><label for="Fare">Fare (pounds)</label><input id="Fare" type="number" min="0" max="512" step="0.01" value="7.25"></div>
-          <div><label for="Embarked">Boarded at</label><select id="Embarked"><option value="0">Southampton</option><option value="1">Cherbourg</option><option value="2">Queenstown</option></select></div>
-        </div>
-        <p class="big" id="surv" aria-live="polite">&ndash;</p>
-        <div class="meter"><span id="survBar"></span></div>
-        <p class="small muted">Share of the forest voting for survival.</p>
-      </form>
-    </div>
-    <div>
-      <h3>On 179 passengers the model never saw</h3>
-      <div class="scroll"><table id="confusion"></table></div>
-      <h3 style="margin-top:28px">What the trees split on</h3>
-      <div id="importance" class="bars"></div>
-      <h3 style="margin-top:28px">Observed survival rate</h3>
-      <div id="rates" class="bars"></div>
-    </div>
+<section class="band" id="story"><div class="inner story">
+  <div>
+    <div class="step"><h3>1,338 policyholders</h3><p>Age runs left to right, BMI front to back, the yearly charge upwards. Orange points smoke.</p></div>
+    <div class="step"><h3>Age alone says little</h3><p>The first model used only age. Its flat sheet passes between the groups and fits neither.</p></div>
+    <div class="step"><h3>Smoking splits the data</h3><p>Add the other columns and the surface becomes two, one for smokers and one for everyone else.</p></div>
+    <div class="step"><h3>Tested on unseen rows</h3><p>The full model explains most of the variation in charges it never saw during fitting.</p></div>
   </div>
-</section>
-
-<section id="stock">
-  <h2>Next-day price forecast (LSTM)</h2>
-  <p>A two-layer LSTM reads 100 days of AAPL closes and predicts the next one. The honest comparison is the laziest forecast there is: tomorrow equals today.</p>
-  <dl class="figures" id="stockFigures"></dl>
-  <div class="scroll"><svg class="chart" id="stockChart" role="img" aria-label="Actual price, LSTM prediction and naive forecast over the 16 test days"></svg></div>
-  <p class="small"><span class="key actual"></span>Actual <span class="key model"></span>LSTM <span class="key naive"></span>Yesterday's price</p>
-  <p class="source">Recorded result: values read from the saved output of the original notebook run. The price file is not published, so the corrected notebook has not been re-run.</p>
-</section>
-
-<section id="notes">
-  <h2>What was wrong and is now fixed</h2>
-  <div class="grid2">
-    <ul>
-      <li>Titanic preprocessing ran twice, leaving <code>Sex</code> and <code>Embarked</code> empty.</li>
-      <li>Age was imputed using test rows before the split.</li>
-      <li>Insurance regression was scored on its own training data and used age only.</li>
-    </ul>
-    <ul>
-      <li>LSTM notebook called <code>mean_squared_error</code> without importing it.</li>
-      <li>The price scaler was fitted on test prices too.</li>
-      <li>Only 16 days were evaluated, with no baseline to compare against.</li>
-    </ul>
+  <div class="sticky"><div class="stage" id="tour"></div></div>
+</div></section>
+<section class="band"><div class="inner"><h2>Scores next to what they have to beat</h2><div class="stats" id="figures"></div><p class="muted" id="figNote"></p></div></section>
+<section class="band" id="tools"><div class="inner">
+  <h2>Use the models</h2>
+  <p class="lede">Everything runs in your browser. Saved scenarios stay on your device.</p>
+  <div class="feature-rows">
+    <a href="app.html#/insurance" data-reveal><h3>Premium estimator</h3><p>See where you land among 1,338 people, what drives the figure, and compare saved scenarios.</p><b>&rarr;</b></a>
+    <a href="app.html#/passengers" data-reveal><h3>Passenger records</h3><p>All 891 passengers with the model's estimate beside what really happened.</p><b>&rarr;</b></a>
+    <a href="app.html#/forest" data-reveal><h3>Walk the forest</h3><p>A hundred decision trees in 3D. Watch one passenger's route through each of them.</p><b>&rarr;</b></a>
+    <a href="app.html#/forecast" data-reveal><h3>Forecast review</h3><p>The LSTM against the laziest forecast there is, day by day.</p><b>&rarr;</b></a>
   </div>
-  <p><a href="https://github.com/ShahzebFaisal5649/CodeAlpha_DATA_SCIENCE">Notebooks and data on GitHub</a></p>
-</section>
+</div></section>
 </main>
-<footer><div class="wrap">Titanic and insurance results come from executing the corrected notebooks. The price forecast shows recorded output.</div></footer>
-<script type="module" src="app.js"></script>
+<footer class="foot"><span>Public datasets: Titanic passenger list and the US medical cost data. Estimates are illustrations, not quotes or advice.</span><a href="https://github.com/ShahzebFaisal5649/CodeAlpha_DATA_SCIENCE">Source on GitHub</a></footer>
+<script type="module" src="home.js"></script>
 </body>
 </html>

@@ -63,7 +63,7 @@ CODEALPHA_TASK_1.ipynb   Titanic survival (random forest)
 CODEALPHA_TASK_2.ipynb   AAPL next-day forecast (LSTM)
 CODEALPHA_TASK_3.ipynb   Insurance charges (linear regression)
 data/                    titanic.csv and insurance.csv (public datasets)
-web/                     static results page
+web/                     web app: premium estimator, passenger explorer, 3D forest, forecast review (static, no build)
 requirements.txt
 ```
 
