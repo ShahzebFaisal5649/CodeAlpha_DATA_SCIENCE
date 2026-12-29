@@ -5,48 +5,59 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Baseline · predictions you can inspect</title>
 <meta name="description" content="Insurance charge estimates, Titanic survival and a price forecast, each measured against a simple baseline.">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="theme.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f5c46'/%3E%3Cpath d='M6 23h20M8 19l6-6 4 3 6-8' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
-<style>.hero{background:var(--stage);color:var(--stage-ink)}.hero-copy p{color:#a9c0b5}.hero .btn{background:transparent;color:var(--stage-ink);border-color:#4f6b5f}.hero .btn.primary{background:#4cc39a;border-color:#4cc39a;color:#06140e}
-.land-nav:not(.solid) a:not(.btn),.land-nav:not(.solid) .brand{color:var(--stage-ink)}</style>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%232b2e33'/%3E%3Cpath d='M5 25h22M9 25v-7M16 25V12M23 25V8' stroke='%23fcfcfd' stroke-width='1.8' fill='none'/%3E%3Ccircle cx='9' cy='17' r='3' fill='%23fcfcfd'/%3E%3Ccircle cx='16' cy='11' r='3' fill='%23fcfcfd'/%3E%3Ccircle cx='23' cy='7.5' r='3' fill='%2300a870'/%3E%3C/svg%3E">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 </head>
 <body>
+<a class="skip" href="#story">Skip to content</a>
 <header class="land-nav">
-  <a class="brand" href="index.html"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0f5c46"/><path d="M6 23h20M8 19l6-6 4 3 6-8" stroke="#fff" stroke-width="3" fill="none"/></svg>Baseline</a>
-  <div class="links"><a href="#story">Why baselines</a><a href="#tools">Tools</a><a class="btn primary" href="app.html">Open the workspace</a></div>
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="3" fill="#2b2e33"/><path d="M5 25h22M9 25v-7M16 25V12M23 25V8" stroke="#fcfcfd" stroke-width="1.8" fill="none"/><circle cx="9" cy="17" r="3" fill="#fcfcfd"/><circle cx="16" cy="11" r="3" fill="#fcfcfd"/><circle cx="23" cy="7.5" r="3" fill="#00a870"/></svg>Baseline</a>
+  <nav class="links" aria-label="Sections"><a href="#story"><small>01</small> The data</a><a href="#scores"><small>02</small> Scores</a><a href="#tools"><small>03</small> Tools</a><a class="cta" href="app.html">Open the lab</a></nav>
 </header>
 <main>
 <section class="hero">
-  <div class="stage" id="hero"></div>
   <div class="hero-copy">
     <h1><span><i style="--i:0">Predictions,</i></span><span><i style="--i:1">held to account.</i></span></h1>
-    <p>Three models you can poke at: what insurance costs, who survived the Titanic, and why a neural network lost to yesterday's price.</p>
-    <div class="row"><a class="btn primary" href="app.html#/insurance">Estimate a premium</a><a class="btn" href="app.html#/passengers">Meet the passengers</a></div>
+    <p>Three models you can take apart: what insurance costs, who survived the Titanic, and why a neural network lost to yesterday's price.</p>
+    <div class="row"><a class="btn primary" href="app.html#/insurance">Estimate a premium</a><a class="btn" href="app.html#/batch">Score a file</a></div>
+    <div class="key"><span>Non-smoker</span><span class="g">Smoker</span></div>
   </div>
+  <div class="stage" id="hero"></div>
 </section>
 <section class="band" id="story"><div class="inner story">
   <div>
-    <div class="step"><h3>1,338 policyholders</h3><p>Age runs left to right, BMI front to back, the yearly charge upwards. Orange points smoke.</p></div>
+    <div class="step"><h3>1,338 policyholders</h3><p>One bead each. Age runs left to right, BMI front to back, and the height of the pin is the yearly charge.</p></div>
     <div class="step"><h3>Age alone says little</h3><p>The first model used only age. Its flat sheet passes between the groups and fits neither.</p></div>
-    <div class="step"><h3>Smoking splits the data</h3><p>Add the other columns and the surface becomes two, one for smokers and one for everyone else.</p></div>
+    <div class="step"><h3>Smoking splits the data</h3><p>Add the other columns and there are two surfaces, one for smokers and one for everyone else.</p></div>
     <div class="step"><h3>Tested on unseen rows</h3><p>The full model explains most of the variation in charges it never saw during fitting.</p></div>
   </div>
   <div class="sticky"><div class="stage" id="tour"></div></div>
 </div></section>
-<section class="band"><div class="inner"><h2>Scores next to what they have to beat</h2><div class="stats" id="figures"></div><p class="muted" id="figNote"></p></div></section>
+<section class="band" id="scores"><div class="inner">
+  <h2>Every score sits next to what it has to beat</h2>
+  <p class="lede">A model is only worth using if it does better than something trivial. Here is each one against its simplest rival.</p>
+  <table class="score"><thead><tr><th>Question</th><th>The model</th><th>The simple rival</th><th>Verdict</th></tr></thead><tbody id="figures"></tbody></table>
+  <p class="muted" id="figNote"></p>
+</div></section>
 <section class="band" id="tools"><div class="inner">
-  <h2>Use the models</h2>
-  <p class="lede">Everything runs in your browser. Saved scenarios stay on your device.</p>
+  <h2>Put the models to work</h2>
+  <p class="lede">Everything runs in your browser. Saved scenarios and uploaded files stay on your device.</p>
   <div class="feature-rows">
-    <a href="app.html#/insurance" data-reveal><h3>Premium estimator</h3><p>See where you land among 1,338 people, what drives the figure, and compare saved scenarios.</p><b>&rarr;</b></a>
-    <a href="app.html#/passengers" data-reveal><h3>Passenger records</h3><p>All 891 passengers with the model's estimate beside what really happened.</p><b>&rarr;</b></a>
-    <a href="app.html#/forest" data-reveal><h3>Walk the forest</h3><p>A hundred decision trees in 3D. Watch one passenger's route through each of them.</p><b>&rarr;</b></a>
-    <a href="app.html#/forecast" data-reveal><h3>Forecast review</h3><p>The LSTM against the laziest forecast there is, day by day.</p><b>&rarr;</b></a>
+    <a href="app.html#/insurance" data-reveal><em>A</em><h3>Premium estimator</h3><p>See where you land, what drives the figure, what would change it, then save, share or print it.</p><b>&rarr;</b></a>
+    <a href="app.html#/passengers" data-reveal><em>B</em><h3>Passenger records</h3><p>All 891 passengers, each estimate broken down feature by feature, with the most similar people beside it.</p><b>&rarr;</b></a>
+    <a href="app.html#/evaluate" data-reveal><em>C</em><h3>Evaluation lab</h3><p>Move the decision line, read the ROC curve and calibration, and find the groups each model gets wrong.</p><b>&rarr;</b></a>
+    <a href="app.html#/batch" data-reveal><em>D</em><h3>Batch scoring</h3><p>Drop in a CSV. Every row is checked, scored and ready to download.</p><b>&rarr;</b></a>
+    <a href="app.html#/forecast" data-reveal><em>E</em><h3>Forecast review</h3><p>The LSTM against yesterday's price and three other rules that need no training.</p><b>&rarr;</b></a>
+  </div>
+  <div class="pair">
+    <figure data-reveal><a href="app.html#/forest"><img src="assets/still-forest.jpg" alt="The random forest built as a hundred small brass trees on a white base" loading="lazy" width="1280" height="800"></a><figcaption>The forest: all 100 decision trees, with one passenger's route through each.</figcaption></figure>
+    <figure data-reveal><a href="app.html#/insurance"><img src="assets/still-pins.jpg" alt="Insurance charges as beads on steel pins with two translucent model surfaces" loading="lazy" width="1280" height="800"></a><figcaption>The estimator: the fitted surfaces laid through the data.</figcaption></figure>
   </div>
 </div></section>
 </main>
-<footer class="foot"><span>Public datasets: Titanic passenger list and the US medical cost data. Estimates are illustrations, not quotes or advice.</span><a href="https://github.com/ShahzebFaisal5649/CodeAlpha_DATA_SCIENCE">Source on GitHub</a></footer>
+<footer class="foot"><span>Public datasets: Titanic passenger list and US medical cost data. Estimates are illustrations, not quotes or advice. Studio light, walnut and desk objects from Poly Haven (CC0).</span><a href="https://github.com/ShahzebFaisal5649/CodeAlpha_DATA_SCIENCE">Source on GitHub</a></footer>
 <script type="module" src="home.js"></script>
 </body>
 </html>

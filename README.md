@@ -1,104 +1,78 @@
-# CodeAlpha_DATA_SCIENCE
+# Baseline: predictions held to account
 
-# Data Science Project: Predictive Modeling and Analysis
+Three CodeAlpha data science tasks (Titanic survival, a stock price forecast and insurance charge regression) and a web app that lets you use the models and check them against the simplest thing each has to beat.
 
-This project involves analyzing multiple datasets using various machine learning techniques to achieve predictive modeling and analysis goals.
+Live: https://baseline-models.vercel.app
+Full documentation: [docs/Baseline-Documentation.pdf](docs/Baseline-Documentation.pdf)
 
-## Table of Contents
+![Home page](docs/screenshots/home.jpg)
 
-1. [Introduction](#introduction)
-2. [Datasets Used](#datasets-used)
-3. [Tasks and Techniques](#tasks-and-techniques)
-4. [Project Structure](#project-structure)
-5. [Setup and Dependencies](#setup-and-dependencies)
-6. [Usage](#usage)
-7. [Results and Visualizations](#results-and-visualizations)
-8. [Conclusion](#conclusion)
-9. [Future Improvements](#future-improvements)
-10. [Author](#author)
+## Results
 
-## Introduction
+| Task | Model | Simple rival | Verdict |
+|---|---|---|---|
+| Insurance charges, held-out R2 (268 rows) | 0.872 (95% range 0.810 to 0.919) | 0.124, age only | Clear win |
+| Titanic, held-out accuracy (179 rows) | 81.6% (95% range 76.0% to 87.2%) | 77.7%, "women survive, men do not" | Narrow win, may be chance |
+| AAPL next close, RMSE on 15 days (recorded run) | 5.19 | 1.57, yesterday's price | Loses |
 
-In this project, we explore several machine learning tasks using Python and relevant libraries. We leverage datasets ranging from Titanic passenger data to stock prices and insurance charges. Each task involves preprocessing, modeling, and evaluating predictions using appropriate metrics.
+Notes on these figures:
 
-## Datasets Used
+* The forest's lead over the one-line rule is 3.9 points with a 95% range of -0.6 to +8.9, so this data does not show it is better. An earlier version compared it only with "everyone died" (61.5%), which flattered it.
+* Ranges are from 4,000 bootstrap resamples of the held-out rows.
+* The price figures are the recorded outputs of the original training run. That run fitted its scaler on the test prices too, and `data/stock_prices.csv` is not in the repository, so they cannot be re-run here.
 
-- **Titanic Dataset**: Analyzed survival probabilities based on passenger features.
-- **Stock Prices Dataset**: Predicted stock prices using LSTM neural networks.
-- **Insurance Charges Dataset**: Estimated medical charges based on demographic data using linear regression.
+## What the app does
 
-## Tasks and Techniques
+* **Premium estimator**: live estimate, what drives it, what would change it, saved scenarios, shareable link, printable report, and a 3D pin model of all 1,338 records.
+* **Insurance records**: every row with the model's estimate and miss, filtered and exported.
+* **Passengers**: all 891, each estimate split feature by feature, what-if form, most similar passengers.
+* **The forest**: all 100 trees built from their real splits, with one passenger's route lit.
+* **Evaluation lab**: decision threshold, confusion matrix, ROC, calibration, error by group, largest misses.
+* **Batch scoring**: score a CSV in the browser, with rejected rows named by line number.
+* **Forecast review**: the LSTM against four rules that need no neural network.
 
-### Task 1: Titanic Dataset Analysis
+Everything runs in the browser. Saved scenarios and settings stay on the device; uploaded files are not sent anywhere. There are no accounts and no server.
 
-- **Objective**: Predict survival on the Titanic based on passenger characteristics.
-- **Techniques**:
-  - Data preprocessing including missing value imputation and categorical variable encoding.
-  - Exploratory Data Analysis (EDA) with visualizations using Altair and Matplotlib.
-  - Implementation of Random Forest Classifier for survival prediction.
-  - Evaluation of model performance using accuracy score and cross-tabulation.
-
-### Task 2: Stock Prices Prediction with LSTM
-
-- **Objective**: Forecast future stock prices using historical data.
-- **Techniques**:
-  - Time series data preprocessing and normalization.
-  - LSTM model architecture setup using Keras.
-  - Training and validation of the LSTM model.
-  - Performance evaluation using Mean Squared Error (MSE) and visualization of predicted vs. actual stock prices.
-
-### Task 3: Insurance Charges Prediction with Linear Regression
-
-- **Objective**: Predict medical charges based on demographic factors.
-- **Techniques**:
-  - Linear regression modeling and interpretation.
-  - Visualization of relationships using Altair and Matplotlib.
-  - Model evaluation using R-squared score, coefficients, and MSE.
-  - Predictions on new data and visualization of predicted charges.
-
-## Project Structure
+## Layout
 
 ```
 CODEALPHA_TASK_1.ipynb   Titanic survival (random forest)
 CODEALPHA_TASK_2.ipynb   AAPL next-day forecast (LSTM)
 CODEALPHA_TASK_3.ipynb   Insurance charges (linear regression)
 data/                    titanic.csv and insurance.csv (public datasets)
-web/                     web app: premium estimator, passenger explorer, 3D forest, forecast review (static, no build)
-requirements.txt
+scripts/build_data.py    rebuilds the model files and test fixtures
+web/                     the app (static, no build step)
+tests/                   checks that the browser models match scikit-learn
 ```
 
-`data/stock_prices.csv` (daily closes, one column per ticker) is not included; add it to run Task 2.
-
-## Usage
+## Run it
 
 ```
-pip install -r requirements.txt
-jupyter notebook
 python -m http.server -d web 8000
 ```
 
-## Results
+Open http://localhost:8000. The page loads three.js 0.170.0 from jsDelivr.
 
-| Task | Model | Baseline |
-|---|---|---|
-| Titanic, held-out accuracy | 81.6% | 61.5% (predict that everyone died) |
-| Insurance, held-out R2 | 0.872 | 0.124 (age only) |
-| AAPL, RMSE on 15 test days (original run) | 5.19 | 1.57 (yesterday's price) |
+## Reproduce and test
 
-The LSTM does not beat the naive forecast.
+```
+pip install -r requirements.txt
+python scripts/build_data.py
+npm test
+```
 
-## Conclusion
+`npm test` needs Node 20 or later and no packages. It checks the browser premium formula on all 268 held-out rows and the browser forest on all 891 passengers against scikit-learn's own predictions. Task 2 also needs TensorFlow and `data/stock_prices.csv` (daily closes, one column per ticker).
 
-This project demonstrated effective use of machine learning techniques across different domains, including classification, time series forecasting, and regression analysis. Each task provided insights into data preprocessing, model training, evaluation, and interpretation.
+## Deployment
 
-## Future Improvements
+Static site: `vercel.json` serves `web/`. No environment variables.
 
-- Enhance model performance through hyperparameter tuning.
-- Incorporate additional feature engineering techniques.
-- Explore ensemble methods for improved predictive accuracy.
+## Limits
 
-## Author
+Estimates are illustrations, not quotes or advice. The insurance data is a small US sample with no dates or plan details. The survival model describes one event in 1912. Sixteen test days are too few to rank forecasters.
 
-- [SHAHZEB FAISAL](https://github.com/ShahzebFaisal5649)
+## Credits
 
----
+Studio lighting, walnut veneer, desk lamp, magnifying glass and clipboard from [Poly Haven](https://polyhaven.com) (CC0). Schibsted Grotesk and Spline Sans Mono (SIL Open Font License). Datasets: the public Titanic passenger list and the "Medical Cost Personal" data.
+
+Author: [Shahzeb Faisal](https://github.com/ShahzebFaisal5649)

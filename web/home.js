@@ -1,25 +1,39 @@
-import { loadJson, stat } from "./kit.js";
-import { landing } from "./landing.js";
+import { h, loadJson, reveal } from "./kit.js";
 import { chargesStage } from "./scenes.js";
 
 const [ins, titanic, stock] = await Promise.all(["insurance.json", "titanic.json", "stock.json"].map(loadJson));
-chargesStage(document.getElementById("hero"), ins, { spin: 0.07, shift: 0.25, dist: 24 });
-const tour = chargesStage(document.getElementById("tour"), ins, { mode: "none", dist: 21 });
+const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
+const pct = (v) => (100 * v).toFixed(1) + "%";
+
+chargesStage(document.getElementById("hero"), ins, { sway: 0.2, yaw: 0.35, pitch: 0.4, dist: 24.5, fit: 1.5 });
+const tour = chargesStage(document.getElementById("tour"), ins, { mode: "none", dist: 24, props: false, fit: 1.5 });
 const views = [
-  ["none", { yaw: 0.5, pitch: 0.36, dist: 21 }],
-  ["age", { yaw: 0.1, pitch: 0.16, dist: 19 }],
-  ["full", { yaw: -0.7, pitch: 0.34, dist: 19 }],
-  ["full", { yaw: 0.9, pitch: 0.6, dist: 22 }],
+  ["none", { yaw: 0.5, pitch: 0.42, dist: 24 }],
+  ["age", { yaw: 0.05, pitch: 0.2, dist: 23 }],
+  ["full", { yaw: -0.25, pitch: 0.3, dist: 23 }],
+  ["full", { yaw: 0.85, pitch: 0.7, dist: 25 }],
 ];
+
+const row = (name, ours, rivalName, rival, verdict, tone) =>
+  h("tr", null, h("td", null, name), h("td", { "data-label": "The model" }, h("strong", null, ours)), h("td", { "data-label": rivalName }, h("strong", null, rival)), h("td", null, h("span", { class: "tag " + tone }, verdict)));
 document.getElementById("figures").append(
-  stat("Insurance, R² on unseen rows", ins.results.interaction.r2, "dec3", `Age alone: ${ins.results.age.r2.toFixed(3)}`),
-  stat("Titanic accuracy", 100 * titanic.test_accuracy, "pct1", `Guessing everyone died: ${(100 * titanic.baseline).toFixed(1)}%`),
-  stat("LSTM error in dollars", stock.model_rmse_15, "dec2", `Yesterday's price: ${stock.naive_rmse_15.toFixed(2)}`)
+  row("Insurance charges, share of variation explained (R²)", ins.results.interaction.r2.toFixed(3), "Using age alone", ins.results.age.r2.toFixed(3), "Clear win", "pos"),
+  row("Titanic survival, passengers called correctly", pct(titanic.test_accuracy), "Women survive, men do not", pct(titanic.rule_accuracy), "Narrow win, may be chance", "warn"),
+  row("Next-day AAPL price, typical error in dollars", stock.model_rmse_15.toFixed(2), "Yesterday's price", stock.naive_rmse_15.toFixed(2), "Loses", "neg"));
+document.getElementById("figNote").textContent = `Held-out rows: ${ins.n_test} insurance records (average miss ${money(ins.results.interaction.mae)}) and ${titanic.n_test} passengers. Guessing that everyone died scores ${pct(titanic.baseline)}. The price figures are the recorded run on 15 days.`;
+
+reveal(document);
+const steps = [...document.querySelectorAll(".step")];
+const io = new IntersectionObserver(
+  (entries) =>
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      steps.forEach((s) => s.classList.toggle("on", s === e.target));
+      const [mode, view] = views[steps.indexOf(e.target)];
+      tour.setMode(mode);
+      tour.flyTo(view);
+    }),
+  { rootMargin: "-55% 0px -35% 0px" }
 );
-document.getElementById("figNote").textContent = "Two models earn their place. The price forecaster does not, and the site says so.";
-landing({
-  onStep: (i) => {
-    tour.setMode(views[i][0]);
-    tour.flyTo(views[i][1]);
-  },
-});
+steps.forEach((s) => io.observe(s));
+steps[0].classList.add("on");
