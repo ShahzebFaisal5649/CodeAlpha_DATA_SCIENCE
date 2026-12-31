@@ -19,8 +19,8 @@ const row = (name, ours, rivalName, rival, verdict, tone) =>
 document.getElementById("figures").append(
   row("Insurance charges, share of variation explained (R²)", ins.results.interaction.r2.toFixed(3), "Using age alone", ins.results.age.r2.toFixed(3), "Clear win", "pos"),
   row("Titanic survival, passengers called correctly", pct(titanic.test_accuracy), "Women survive, men do not", pct(titanic.rule_accuracy), "Narrow win, may be chance", "warn"),
-  row("Next-day AAPL price, typical error in dollars", stock.model_rmse_15.toFixed(2), "Yesterday's price", stock.naive_rmse_15.toFixed(2), "Loses", "neg"));
-document.getElementById("figNote").textContent = `Held-out rows: ${ins.n_test} insurance records (average miss ${money(ins.results.interaction.mae)}) and ${titanic.n_test} passengers. Guessing that everyone died scores ${pct(titanic.baseline)}. The price figures are the recorded run on 15 days.`;
+  row("Next-day AAPL price, typical error in dollars", stock.model_rmse.toFixed(2), "Yesterday's price", stock.naive_rmse.toFixed(2), "Loses", "neg"));
+document.getElementById("figNote").textContent = `Held-out rows: ${ins.n_test} insurance records (average miss ${money(ins.results.interaction.mae)}) and ${titanic.n_test} passengers. Guessing that everyone died scores ${pct(titanic.baseline)}. The price figures cover ${stock.actual.length} test days of new data, AAPL closes from ${stock.first.slice(0, 4)} to ${stock.last.slice(0, 4)}, downloaded ${stock.downloaded}.`;
 
 reveal(document);
 const steps = [...document.querySelectorAll(".step")];

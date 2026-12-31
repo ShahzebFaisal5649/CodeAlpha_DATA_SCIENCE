@@ -2,3 +2,4 @@
 .env*.local
 __pycache__/
 node_modules/
+data/stock_prices.csv

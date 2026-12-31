@@ -6,3 +6,4 @@ matplotlib>=3.8
 jupyter>=1.0
 # Task 2 only
 tensorflow>=2.15
+numpy<2.5  # TensorFlow 2.22 does not import with NumPy 2.6

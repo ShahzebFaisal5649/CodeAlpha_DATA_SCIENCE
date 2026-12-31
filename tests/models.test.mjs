@@ -68,10 +68,12 @@ test("batch scoring accepts good rows and names bad ones by line", () => {
   for (const kind of ["insurance", "titanic"]) assert.equal(m.scoreBatch(kind, kind === "insurance" ? ins : titanic, m.SCHEMAS[kind].example).errors.length, 0);
 });
 
-test("forecast bench scores the recorded run next to simple rules", () => {
+test("forecast bench agrees with the notebook's figures", () => {
   const bench = m.forecastBench(stock);
-  assert.equal(bench.days, 11);
-  assert.equal(bench.rows.at(-1).name, "LSTM (recorded run)");
-  const naive = stock.actual.slice(1).map((a, i) => (a - stock.actual[i]) ** 2);
-  close(Math.sqrt(naive.reduce((a, b) => a + b, 0) / naive.length), stock.naive_rmse_15, 1e-9);
+  assert.equal(bench.days, stock.actual.length);
+  assert.equal(stock.model.length, stock.actual.length);
+  assert.equal(stock.dates.length, stock.actual.length);
+  const row = (name) => bench.rows.find((r) => r.name === name);
+  close(row("LSTM").rmse, stock.model_rmse, 1e-3);
+  close(row("Yesterday's price").rmse, stock.naive_rmse, 1e-3);
 });

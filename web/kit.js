@@ -153,7 +153,7 @@ export const field = (label, control) => {
 };
 
 // ---------- charts
-export function lineChart({ series, labels, height = 280, format = (v) => v.toFixed(2), band, zero }) {
+export function lineChart({ series, labels, height = 280, format = (v) => v.toFixed(2), band, zero, dots = true }) {
   const W = 760, H = height, L = 52, B = 30, T = 12, R = 24;
   const values = series.flatMap((s) => s.values).concat(band ? [...band.low, ...band.high] : []).filter((v) => v != null);
   let lo = Math.min(...values), hi = Math.max(...values);
@@ -178,7 +178,7 @@ export function lineChart({ series, labels, height = 280, format = (v) => v.toFi
     let pen = false;
     const d = s.values.map((v, i) => (v == null ? ((pen = false), "") : `${pen ? "L" : ((pen = true), "M")}${x(i)},${y(v)}`)).join("");
     svg.append(h("path", { d, class: "draw" + (s.dash ? " dash" : ""), stroke: s.color, pathLength: s.dash ? null : 1 }));
-    s.values.forEach((v, i) => v != null && svg.append(h("circle", { cx: x(i), cy: y(v), r: 3.5, fill: s.color, class: "dot" }, h("title", null, `${s.name}, ${labels[i]}: ${format(v)}`))));
+    if (dots) s.values.forEach((v, i) => v != null && svg.append(h("circle", { cx: x(i), cy: y(v), r: 3.5, fill: s.color, class: "dot" }, h("title", null, `${s.name}, ${labels[i]}: ${format(v)}`))));
   }
   return h("div", { class: "scroll" }, svg);
 }

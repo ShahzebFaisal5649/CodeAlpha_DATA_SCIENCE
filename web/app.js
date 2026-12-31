@@ -49,7 +49,7 @@ function overview(root) {
     h("div", { class: "stats" },
       stat("Insurance R², held out", ins.results.interaction.r2, "dec3", `age alone ${ins.results.age.r2.toFixed(3)}`),
       stat("Titanic accuracy, held out", 100 * titanic.test_accuracy, "pct1", `women-only rule ${pct(titanic.rule_accuracy)}`),
-      stat("Forecast error (RMSE)", stock.model_rmse_15, "dec2", `yesterday's price ${stock.naive_rmse_15.toFixed(2)}`),
+      stat("Forecast error (RMSE)", stock.model_rmse, "dec2", `yesterday's price ${stock.naive_rmse.toFixed(2)}`),
       stat("Saved scenarios", store.get("baseline.scenarios", []).length, "int", "on this device")),
     h("div", { class: "g-side" },
       card("Every policyholder, pinned", muted("One bead per person. Emerald: non-smoker. Graphite: smoker. Hover a bead to read it."), el),
@@ -428,18 +428,22 @@ function batch(root) {
 }
 
 function forecast(root) {
-  const { actual, model } = stock;
-  const naive = [null, ...actual.slice(0, -1)];
+  const { actual, model, history, dates } = stock;
+  const n = actual.length, naive = [history.at(-1), ...actual.slice(0, -1)];
   const bench = forecastBench(stock);
+  const last = 20;
+  const day = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const rows = dates.map((d, i) => [d, actual[i], model[i], naive[i]]);
   root.append(pageHead("Price forecast review", "A two-layer LSTM predicting the next AAPL close from the previous 100 days."),
-    h("div", { class: "stats" }, stat("LSTM error (RMSE)", stock.model_rmse_15, "dec2", "dollars, 15 days"), stat("Yesterday's price error", stock.naive_rmse_15, "dec2", "dollars, same days"), stat("Times worse than naive", stock.model_rmse_15 / stock.naive_rmse_15, "dec2", "from the two figures"), stat("LSTM on all 16 days", stock.model_rmse_16, "dec2", "the run's own score")),
-    card("Sixteen test days", h("div", { class: "legend" }, h("span", { class: "k ink" }, "Actual close"), h("span", { class: "k red" }, "LSTM"), h("span", { class: "k green" }, "Yesterday's price")),
-      lineChart({ labels: actual.map((_, i) => i + 1), format: money, series: [{ name: "Actual", color: "var(--ink)", values: actual }, { name: "LSTM", color: "var(--neg)", values: model }, { name: "Yesterday's price", color: "var(--accent)", values: naive, dash: true }] }),
-      muted("These are the recorded outputs of the original training run. That run scaled prices using the test days too, and the price file is not in the repository, so the figures cannot be re-run here.")),
+    h("div", { class: "stats" }, stat("LSTM error (RMSE)", stock.model_rmse, "dec2", `dollars, ${n} test days`), stat("Yesterday's price error", stock.naive_rmse, "dec2", "dollars, same days"), stat("Times worse than naive", stock.model_rmse / stock.naive_rmse, "dec2", "from the two figures"), stat("Test days", n, "int", `${day(dates[0])} to ${day(dates.at(-1))}`)),
+    card(`${n} test days`, h("div", { class: "legend" }, h("span", { class: "k ink" }, "Actual close"), h("span", { class: "k red" }, "LSTM"), h("span", { class: "k green" }, "Yesterday's price")),
+      lineChart({ labels: dates.map((d) => d.slice(0, 7)), format: money, dots: false, series: [{ name: "Actual", color: "var(--ink)", values: actual }, { name: "LSTM", color: "var(--neg)", values: model }, { name: "Yesterday's price", color: "var(--accent)", values: naive, dash: true }] }),
+      muted(`New data, not the first version's run: that price file is lost. These are AAPL daily closes (adjusted for splits and dividends) from ${day(stock.first)} to ${day(stock.last)}, downloaded on ${day(stock.downloaded)} from a public Kaggle dataset collected from Yahoo Finance. The network was trained on the first 70% of the days.`)),
     h("div", { class: "g2" },
-      card(`Baseline bench, last ${bench.days} days`, table(["Rule", "RMSE", "Average miss"], bench.rows.map((r) => [r.name, r.rmse.toFixed(2), r.mae.toFixed(2)])), muted(`Every rule is scored on days ${17 - bench.days} to 16, the days with five earlier test prices to work from, so these differ a little from the headline figures.`)),
-      card("Day by day", table(["Day", "Actual", "LSTM", "LSTM miss", "Naive miss"], actual.map((a, i) => [i + 1, "$" + a.toFixed(2), "$" + model[i].toFixed(2), "$" + Math.abs(a - model[i]).toFixed(2), i ? "$" + Math.abs(a - actual[i - 1]).toFixed(2) : "–"])))),
-    card("Why it lost", h("p", null, "The network had 170 training windows and its output sits around an older price level. Sixteen test days is also far too few to rank serious models. The corrected notebook fits the scaler on training rows only, covers the whole test period and prints the naive error beside its own.")));
+      card("Baseline bench", table(["Rule", "RMSE", "Average miss"], bench.rows.map((r) => [r.name, r.rmse.toFixed(2), r.mae.toFixed(2)])), muted(`Every rule is scored on the same ${bench.days} test days.`)),
+      card(`Last ${last} test days`, table(["Date", "Actual", "LSTM", "LSTM miss", "Naive miss"], rows.slice(-last).map(([d, a, m, v]) => [d, "$" + a.toFixed(2), "$" + m.toFixed(2), "$" + Math.abs(a - m).toFixed(2), "$" + Math.abs(a - v).toFixed(2)])),
+        h("div", { class: "row" }, h("button", { type: "button", onclick: () => download("forecast-test-days.csv", toCsv([["date", "actual", "lstm", "yesterday"], ...rows])) }, icon("down"), `Download all ${n} days`)))),
+    card("Why it lost", h("p", null, "Tomorrow's close is usually very near today's, so copying today's price is hard to beat. The network only sees past closes, and it was trained once on the earlier 70% of the period, then never updated. In this run 279 of the 377 test closes were above $215.21, the highest close it trained on, and on those days it guessed $2.75 low on average. This is one share, one run and one set of settings, so it does not rank forecasting methods in general.")));
 }
 
 function models(root) {
@@ -447,9 +451,9 @@ function models(root) {
     h("div", { class: "g3" },
       card("Premium regression", h("p", null, "Ordinary least squares on age, BMI, children, sex, smoking, region and a smoker with BMI 30+ term."), h("p", null, `Test R² ${ins.results.interaction.r2.toFixed(3)} on ${ins.n_test} held-out rows, average miss ${money(ins.results.interaction.mae)}.`), muted("A US sample without dates or plan details. Not for pricing anyone.")),
       card("Survival forest", h("p", null, "100 trees, depth 6, minimum 3 per leaf. Missing values are filled with medians from the training rows."), h("p", null, `Cross-validation ${pct(titanic.cv_mean)} ± ${pct(titanic.cv_std)}, test ${pct(titanic.test_accuracy)}. A women-only rule scores ${pct(titanic.rule_accuracy)}.`), muted("Describes one disaster in 1912. It does not generalise to anything else.")),
-      card("Price LSTM", h("p", null, "Two LSTM layers of 50 units, trained for 10 epochs on 170 windows."), h("p", null, `RMSE ${stock.model_rmse_15.toFixed(2)} against ${stock.naive_rmse_15.toFixed(2)} naive.`), muted("Recorded run, not reproducible from this repository. Do not trade on it."))),
-    card("Reproduce the figures", h("p", null, "The insurance and Titanic numbers come from one script, run from the repository root. It rewrites the model files this site reads."), h("pre", null, "pip install -r requirements.txt\npython scripts/build_data.py\nnpm test")),
-    card("Errors corrected from the first version", h("ul", null, ["Titanic preprocessing ran twice, leaving sex and port empty.", "Age was imputed using test rows.", "The insurance model was scored on its own training data and used age only.", "mean_squared_error was called without being imported.", "The price scaler saw test prices (the recorded figures above still come from that run).", "No model was compared with a baseline."].map((t) => h("li", null, t)))));
+      card("Price LSTM", h("p", null, `Two LSTM layers of 50 units, trained for 10 epochs on ${stock.train_windows} windows.`), h("p", null, `RMSE ${stock.model_rmse.toFixed(2)} against ${stock.naive_rmse.toFixed(2)} naive on ${stock.actual.length} test days.`), muted("New 2021 to 2025 data; the first version's price file is lost. Do not trade on it."))),
+    card("Reproduce the figures", h("p", null, "Run from the repository root. One script rebuilds the insurance and Titanic files; the price figures come from downloading the closes and running the Task 2 notebook."), h("pre", null, "pip install -r requirements.txt\npython scripts/build_data.py\npython scripts/get_prices.py\njupyter nbconvert --to notebook --execute --inplace CODEALPHA_TASK_2.ipynb\nnpm test")),
+    card("Errors corrected from the first version", h("ul", null, ["Titanic preprocessing ran twice, leaving sex and port empty.", "Age was imputed using test rows.", "The insurance model was scored on its own training data and used age only.", "mean_squared_error was called without being imported.", "The price scaler saw test prices.", "No model was compared with a baseline."].map((t) => h("li", null, t)))));
 }
 
 createApp({
@@ -474,7 +478,7 @@ createApp({
   routes: { overview, insurance, records, passengers: passengersView, passenger, forest, forecast, evaluate, batch, models },
   search: () => passengers.map((r) => ({ label: r.name, hint: "Passenger", run: () => (location.hash = "#/passenger/" + r.id) })),
   notes: [
-    { title: "The forecast loses to naive", text: "On the recorded run, yesterday's price is about three times more accurate than the LSTM.", path: "forecast" },
+    { title: "The forecast loses to naive", text: `On ${stock.actual.length} test days, yesterday's price misses by less than the LSTM does.`, path: "forecast" },
     { title: "The forest's lead is narrow", text: `A women-only rule gets ${pct(titanic.rule_accuracy)} against the forest's ${pct(titanic.test_accuracy)}.`, path: "evaluate" },
     { title: "Estimates are not quotes", text: "The premium model is fitted on a small public sample.", path: "models" },
   ],

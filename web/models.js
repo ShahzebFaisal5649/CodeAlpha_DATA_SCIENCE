@@ -85,16 +85,18 @@ export function regressionScores(actual, predicted) {
   const sse = actual.reduce((s, v, i) => s + (v - predicted[i]) ** 2, 0), sst = actual.reduce((s, v) => s + (v - mean) ** 2, 0);
   return { n, mae: actual.reduce((s, v, i) => s + Math.abs(v - predicted[i]), 0) / n, rmse: Math.sqrt(sse / n), r2: sst ? 1 - sse / sst : NaN };
 }
-// Simple forecasting rules scored on the same days as the recorded LSTM run.
-export function forecastBench(stock, from = 5) {
-  const { actual, model } = stock;
+// Simple forecasting rules scored on the same test days as the LSTM.
+// stock.history holds the five closes before the first test day, so every rule covers every day.
+export function forecastBench(stock) {
+  const { history, model } = stock;
+  const actual = [...history, ...stock.actual], from = history.length;
   const mean = (list) => list.reduce((s, v) => s + v, 0) / list.length;
   const rules = [
     ["Yesterday's price", (i) => actual[i - 1]],
     ["Yesterday plus yesterday's move", (i) => 2 * actual[i - 1] - actual[i - 2]],
     ["3-day average", (i) => mean(actual.slice(i - 3, i))],
     ["5-day average", (i) => mean(actual.slice(i - 5, i))],
-    ["LSTM (recorded run)", (i) => model[i]],
+    ["LSTM", (i) => model[i - from]],
   ];
   const days = actual.map((_, i) => i).slice(from);
   return { days: days.length, rows: rules.map(([name, f]) => ({ name, ...regressionScores(days.map((i) => actual[i]), days.map(f)) })).sort((a, b) => a.rmse - b.rmse) };
